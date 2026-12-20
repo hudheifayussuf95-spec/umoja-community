@@ -1,55 +1,65 @@
-import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import CommunityCard from '../components/CommunityCard';
-import type { Community } from '../types';
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { CommunityCard, type Community } from "../components/CommunityCard";
 
-export default function CommunitiesPage() {
-  const [params, setParams] = useSearchParams();
-  const search = params.get('search') ?? '';
-  const [text, setText] = useState(search);
+export function CommunitiesPage() {
   const [communities, setCommunities] = useState<Community[]>([]);
+  const [input, setInput] = useState("");   // what's typed
+  const [query, setQuery] = useState("");   // what was searched
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
-    setError('');
-    const url = search
-      ? `/api/communities?search=${encodeURIComponent(search)}`
-      : '/api/communities';
+    setError(null);
+    const url = query
+      ? `/api/communities?search=${encodeURIComponent(query)}`
+      : "/api/communities";
+
     fetch(url)
       .then((res) => {
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
         return res.json();
       })
-      .then(setCommunities)
-      .catch((e: Error) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [search]);
+      .then((data: Community[]) => {
+        if (!cancelled) setCommunities(data);
+      })
+      .catch((e: Error) => {
+        if (!cancelled) setError(e.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [query]);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const q = text.trim();
-    setParams(q ? { search: q } : {});
+    setQuery(input.trim());
   }
 
   return (
     <section>
       <h2>Communities</h2>
-      <form className="search" onSubmit={onSubmit}>
+      <form onSubmit={onSubmit}>
         <input
-          type="search"
-          placeholder="Search communities by name"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Search by name"
+          aria-label="Search communities"
         />
         <button type="submit">Search</button>
       </form>
 
-      {loading && <p>Loading...</p>}
+      {loading && <p>Loading communities...</p>}
       {error && <p className="error">{error}</p>}
-      {!loading && !error && communities.length === 0 && <p>No communities found.</p>}
+      {!loading && !error && communities.length === 0 && (
+        <p>No communities found. Try another search.</p>
+      )}
 
       <div className="grid">
         {communities.map((c) => (

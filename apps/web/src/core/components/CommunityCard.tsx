@@ -1,14 +1,18 @@
-import { Link } from 'react-router-dom';
-import type { Community } from '../types';
+import { Link } from "react-router";
 
-export default function CommunityCard({ community }: { community: Community }) {
+export interface Community {
+  _id: string;
+  name: string;
+  type: string;
+  description: string;
+}
+
+export function CommunityCard({ community }: { community: Community }) {
   return (
     <article className="card">
-      <span className="badge">{community.type}</span>
-      <h3>
-        <Link to={`/communities/${community._id}`}>{community.name}</Link>
-      </h3>
-      <p>{community.description || 'No description yet.'}</p>
+      <h3><Link to={`/communities/${community._id}`}>{community.name}</Link></h3>
+      <span className="tag">{community.type}</span>
+      <p>{community.description || "No description yet."}</p>
     </article>
   );
 }
