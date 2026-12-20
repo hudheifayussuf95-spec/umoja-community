@@ -1,13 +1,15 @@
+import { MongooseModule } from '@nestjs/mongoose';
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { CommunitiesModule } from './core/communities/communities.module';
+import { UsersModule } from './core/users/users.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
-  imports: [
+  imports: [MongooseModule.forRoot(process.env.MONGODB_URI ?? 'mongodb://localhost:27017/umoja-community'), 
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com
     ObserveModule.forRoot({
@@ -16,6 +18,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'umoja-community',
     }),
     CommunitiesModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

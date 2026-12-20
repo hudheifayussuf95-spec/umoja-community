@@ -1,5 +1,8 @@
+import { IsIn, IsMongoId, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+
 export class CreateCommunityDto {
-  name: string;
-  description: string;
-  type: 'public' | 'private';
+  @IsString() @IsNotEmpty() name: string;
+  @IsOptional() @IsString() description?: string;
+  @IsOptional() @IsIn(['public', 'private']) type?: string;
+  @IsMongoId() userId: string; // acting user, becomes admin
 }
