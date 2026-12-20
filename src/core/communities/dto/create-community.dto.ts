@@ -3,6 +3,6 @@ import { IsIn, IsMongoId, IsNotEmpty, IsOptional, IsString } from 'class-validat
 export class CreateCommunityDto {
   @IsString() @IsNotEmpty() name: string;
   @IsOptional() @IsString() description?: string;
-  @IsOptional() @IsIn(['public', 'private']) type?: string;
-  @IsMongoId() userId: string; // acting user, becomes admin
+  @IsIn(['estate', 'school', 'cooperative', 'other']) type: string;
+  @IsMongoId() createdBy: string; // this week only; replaced by sign-in next week
 }

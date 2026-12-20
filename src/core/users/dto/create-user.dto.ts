@@ -4,15 +4,11 @@ import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, ValidateNested } fr
 export class ProfileDto {
   @IsOptional() @IsString() bio?: string;
   @IsOptional() @IsString() location?: string;
+  @IsOptional() @IsArray() @IsString({ each: true }) skills?: string[];
 }
 
 export class CreateUserDto {
-  @IsString() @IsNotEmpty() name: string;
   @IsEmail() email: string;
-
-  @IsOptional() @ValidateNested() @Type(() => ProfileDto)
-  profile?: ProfileDto;
-
-  @IsOptional() @IsArray() @IsString({ each: true })
-  skills?: string[];
+  @IsString() @IsNotEmpty() displayName: string;
+  @IsOptional() @ValidateNested() @Type(() => ProfileDto) profile?: ProfileDto;
 }

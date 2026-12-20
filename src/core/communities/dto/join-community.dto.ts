@@ -1,5 +1,5 @@
 import { IsMongoId } from 'class-validator';
 
-export class AddMemberDto {
+export class JoinCommunityDto {
   @IsMongoId() userId: string;
 }

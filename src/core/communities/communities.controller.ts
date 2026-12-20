@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
-import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
 import { CommunitiesService } from './communities.service';
-import { AddMemberDto } from './dto/add-member.dto';
 import { CreateCommunityDto } from './dto/create-community.dto';
+import { JoinCommunityDto } from './dto/join-community.dto';
 
 @Controller('communities')
 export class CommunitiesController {
@@ -24,7 +24,7 @@ export class CommunitiesController {
   }
 
   @Post(':id/members')
-  addMember(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: AddMemberDto) {
-    return this.communitiesService.addMember(id, dto.userId);
+  join(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: JoinCommunityDto) {
+    return this.communitiesService.join(id, dto.userId);
   }
 }

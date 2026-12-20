@@ -2,9 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { throwIfDuplicate } from '../../common/utils/duplicate';
-import { Membership } from '../memberships/membership.schema';
 import { UsersService } from '../users/users.service';
-import { Community } from './community.schema';
+import { Community } from './schemas/community.schema';
+import { Membership } from './schemas/membership.schema';
 import { CreateCommunityDto } from './dto/create-community.dto';
 
 const slugify = (name: string) =>
@@ -19,8 +19,7 @@ export class CommunitiesService {
   ) {}
 
   findAll(search?: string) {
-    const filter = search ? { $text: { $search: search } } : {};
-    return this.communityModel.find(filter).exec();
+    return this.communityModel.find(search ? { $text: { $search: search } } : {}).exec();
   }
 
   async findOne(id: string) {
@@ -30,8 +29,7 @@ export class CommunitiesService {
   }
 
   async create(dto: CreateCommunityDto) {
-    await this.usersService.findOne(dto.userId); // 404 if user doesn't exist
-
+    await this.usersService.findOne(dto.createdBy); // 404 if user missing
     let community;
     try {
       community = await this.communityModel.create({
@@ -39,25 +37,29 @@ export class CommunitiesService {
         slug: slugify(dto.name),
         description: dto.description,
         type: dto.type,
+        createdBy: dto.createdBy,
       });
     } catch (err) {
       throwIfDuplicate(err, `A community called "${dto.name}" already exists`);
       throw err;
     }
-
     await this.membershipModel.create({
-      userId: dto.userId,
-      communityId: community._id,
+      user: dto.createdBy,
+      community: community._id,
       role: 'admin',
     });
     return community;
   }
 
-  async addMember(communityId: string, userId: string) {
+  async join(communityId: string, userId: string) {
     await this.findOne(communityId);
     await this.usersService.findOne(userId);
     try {
-      return await this.membershipModel.create({ userId, communityId, role: 'member' });
+      return await this.membershipModel.create({
+        user: userId,
+        community: communityId,
+        role: 'member',
+      });
     } catch (err) {
       throwIfDuplicate(err, 'User is already a member of this community');
       throw err;

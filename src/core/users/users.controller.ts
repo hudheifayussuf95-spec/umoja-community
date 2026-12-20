@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
-import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UsersService } from './users.service';
 
