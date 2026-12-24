@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { authFetch, errorMessage } from "../auth/api";
+import { apiFetch } from "../api";
 import { useAuth } from "../auth/useAuth";
 
 export function ProfilePage() {
@@ -19,17 +19,15 @@ export function ProfilePage() {
     setMessage("");
     setError(null);
     try {
-      const res = await authFetch("/api/users/me", {
+      await apiFetch("/users/me", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: {
           displayName: displayName.trim(),
           bio,
           location,
           skills: skills.split(",").map((s) => s.trim()).filter(Boolean),
-        }),
+        },
       });
-      if (!res.ok) throw new Error(await errorMessage(res));
       await refreshMe();
       setMessage("Profile saved.");
     } catch (err) {

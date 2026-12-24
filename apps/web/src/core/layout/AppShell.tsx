@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router";
 import { enabledModules } from "../modules";
 import { useAuth } from "../auth/useAuth";
+import { NotificationBell } from "../components/NotificationBell";
 
 export function AppShell() {
   const { user, loading, logout } = useAuth();
@@ -18,6 +19,7 @@ export function AppShell() {
         <div className="account">
           {!loading && user && (
             <>
+              <NotificationBell key={user._id} />
               <NavLink to="/profile">{user.displayName}</NavLink>
               <button type="button" onClick={() => void logout()}>Sign out</button>
             </>

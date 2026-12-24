@@ -15,3 +15,10 @@ form input { flex: 1; padding: 8px; }
 .stack { flex-direction: column; max-width: 360px; }
 .stack label { display: flex; flex-direction: column; gap: 4px; }
 .stack textarea { padding: 8px; font: inherit; }
+.bell { position: relative; margin-left: 16px; }
+.bell > button { margin: 0; }
+.bell ul { position: absolute; right: 0; z-index: 1; width: 260px; margin: 8px 0 0; padding: 8px; list-style: none; background: #fff; border: 1px solid #e3e6ea; border-radius: 8px; }
+.bell li a { display: block; margin: 0; padding: 6px; color: #1b1f24; }
+.bell li a.unread { font-weight: 700; }
+.bell li { color: #1b1f24; }
+form select { padding: 8px; }

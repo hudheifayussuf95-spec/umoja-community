@@ -22,7 +22,7 @@ export default function App() {
           <Route path="profile" element={<ProfilePage />} />
         </Route>
         {enabledModules.map((m) => (
-          <Route key={m.id} path={m.path.replace(/^\//, "")} element={m.element} />
+          <Route key={m.id} path={`${m.path.replace(/^\//, "")}/*`} element={m.element} />
         ))}
         <Route path="*" element={<NotFoundPage />} />
       </Route>

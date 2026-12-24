@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { eventsModule } from "../modules/events";
 
 export interface PlatformModule {
   id: string;
@@ -7,9 +8,7 @@ export interface PlatformModule {
   element: ReactNode;
 }
 
-// Modules add themselves here from Week 6, e.g.
-// import { eventsModule } from "../modules/events";
-const allModules: PlatformModule[] = [];
+const allModules: PlatformModule[] = [eventsModule];
 
 const flags = (import.meta.env.VITE_ENABLED_MODULES ?? "")
   .split(",")

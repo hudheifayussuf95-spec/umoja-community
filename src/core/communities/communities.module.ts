@@ -16,5 +16,6 @@ import { Membership, MembershipSchema } from './schemas/membership.schema';
   ],
   controllers: [CommunitiesController],
   providers: [CommunitiesService],
+  exports: [CommunitiesService],
 })
 export class CommunitiesModule {}

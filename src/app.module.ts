@@ -6,6 +6,9 @@ import { AppService } from './app.service';
 import { CommunitiesModule } from './core/communities/communities.module';
 import { UsersModule } from './core/users/users.module';
 import { AuthModule } from './core/auth/auth.module';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { NotificationsModule } from './core/notifications/notifications.module';
+import { enabledModules } from './modules';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -21,6 +24,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     CommunitiesModule,
     UsersModule,
     AuthModule,
+    EventEmitterModule.forRoot(),
+    NotificationsModule,
+    ...enabledModules(),
   ],
   controllers: [AppController],
   providers: [AppService],

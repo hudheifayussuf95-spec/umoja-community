@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Model } from 'mongoose';
 import { throwIfDuplicate } from '../../common/utils/duplicate';
 import { UsersService } from '../users/users.service';
@@ -7,6 +8,7 @@ import { CreateCommunityDto } from './dto/create-community.dto';
 import { UpdateCommunityDto } from './dto/update-community.dto';
 import { Community } from './schemas/community.schema';
 import { Membership } from './schemas/membership.schema';
+import { MEMBERSHIP_JOINED, type MembershipJoined } from './membership-joined.event';
 
 const slugify = (name: string) =>
   name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -17,6 +19,7 @@ export class CommunitiesService {
     @InjectModel(Community.name) private communityModel: Model<Community>,
     @InjectModel(Membership.name) private membershipModel: Model<Membership>,
     private usersService: UsersService,
+    private events: EventEmitter2,
   ) {}
 
   // Match any part of the name, ignoring case, so results appear while typing
@@ -65,9 +68,10 @@ export class CommunitiesService {
   }
 
   async join(communityId: string, userId: string) {
-    await this.findOne(communityId);
+    const community = await this.findOne(communityId);
+    let membership;
     try {
-      return await this.membershipModel.create({
+      membership = await this.membershipModel.create({
         user: userId,
         community: communityId,
         role: 'member',
@@ -76,5 +80,19 @@ export class CommunitiesService {
       throwIfDuplicate(err, 'User is already a member of this community');
       throw err;
     }
+
+    const admins = await this.membershipModel.find({ community: communityId, role: 'admin' });
+    const event: MembershipJoined = {
+      userId,
+      communityId,
+      communityName: community.name,
+      adminIds: admins.map((a) => String(a.user)).filter((id) => id !== userId),
+    };
+    this.events.emit(MEMBERSHIP_JOINED, event);
+    return membership;
+  }
+
+  async isMember(communityId: string, userId: string) {
+    return Boolean(await this.membershipModel.exists({ community: communityId, user: userId }));
   }
 }

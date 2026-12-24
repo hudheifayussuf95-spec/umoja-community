@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { Community } from "../components/CommunityCard";
+import { apiFetch, ApiError } from "../api";
 import { NotFoundPage } from "./NotFoundPage";
 import { JoinButton } from "../components/JoinButton";
 
@@ -17,20 +18,14 @@ export function CommunityPage() {
     setNotFound(false);
     setError(null);
 
-    fetch(`/api/communities/${id}`)
-      .then((res) => {
-        if (res.status === 404 || res.status === 400) {
-          if (!cancelled) setNotFound(true);
-          return null;
-        }
-        if (!res.ok) throw new Error(`Request failed (${res.status})`);
-        return res.json();
-      })
+    apiFetch<Community>(`/communities/${id}`)
       .then((data) => {
-        if (!cancelled && data) setCommunity(data);
+        if (!cancelled) setCommunity(data);
       })
       .catch((e: Error) => {
-        if (!cancelled) setError(e.message);
+        if (cancelled) return;
+        if (e instanceof ApiError && (e.status === 404 || e.status === 400)) setNotFound(true);
+        else setError(e.message);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

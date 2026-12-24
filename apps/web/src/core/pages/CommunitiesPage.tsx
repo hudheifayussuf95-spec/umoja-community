@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiFetch } from "../api";
 import { useDebounce } from "../hooks/useDebounce";
 import { CommunityCard, type Community } from "../components/CommunityCard";
 
@@ -14,15 +15,11 @@ export function CommunitiesPage() {
     setLoading(true);
     setError(null);
     const url = query
-      ? `/api/communities?search=${encodeURIComponent(query)}`
-      : "/api/communities";
+      ? `/communities?search=${encodeURIComponent(query)}`
+      : "/communities";
 
-    fetch(url, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Request failed (${res.status})`);
-        return res.json();
-      })
-      .then((data: Community[]) => {
+    apiFetch<Community[]>(url, { signal: controller.signal })
+      .then((data) => {
         if (controller.signal.aborted) return;
         setCommunities(data);
         setLoading(false);

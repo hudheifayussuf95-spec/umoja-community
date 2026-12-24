@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
-import { authFetch, errorMessage } from "../auth/api";
+import { apiFetch, ApiError } from "../api";
 import { useAuth } from "../auth/useAuth";
 
 export function JoinButton({ communityId }: { communityId: string }) {
@@ -17,12 +17,12 @@ export function JoinButton({ communityId }: { communityId: string }) {
     setBusy(true);
     setError(null);
     try {
-      const res = await authFetch(`/api/communities/${communityId}/members`, { method: "POST" });
-      // 409 means you are already a member
-      if (!res.ok && res.status !== 409) throw new Error(await errorMessage(res));
+      await apiFetch(`/communities/${communityId}/members`, { method: "POST" });
       setJoined(true);
     } catch (err) {
-      setError((err as Error).message);
+      // 409 means you are already a member
+      if (err instanceof ApiError && err.status === 409) setJoined(true);
+      else setError((err as Error).message);
     } finally {
       setBusy(false);
     }
