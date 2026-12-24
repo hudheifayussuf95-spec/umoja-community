@@ -5,5 +5,7 @@ export interface CommunityEvent {
   description: string;
   location: string;
   startsAt: string;
+  maxAttendees: number | null;
+  createdBy: string;
   attendees: string[];
 }

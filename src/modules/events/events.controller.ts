@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
 import type { AuthUser } from '../../core/auth/auth-user';
 import { CurrentUser } from '../../core/auth/current-user.decorator';
 import { Public } from '../../core/auth/public.decorator';
@@ -13,8 +13,8 @@ export class EventsController {
 
   @Public()
   @Get()
-  findAll() {
-    return this.events.findAll();
+  findAll(@Query('communityId') communityId?: string) {
+    return this.events.findAll(communityId);
   }
 
   @Public()
@@ -31,5 +31,15 @@ export class EventsController {
   @Post(':id/attendees')
   attend(@Param('id', ParseObjectIdPipe) id: string, @CurrentUser() user: AuthUser) {
     return this.events.attend(id, user.userId);
+  }
+
+  @Delete(':id/attendees')
+  cancelAttendance(@Param('id', ParseObjectIdPipe) id: string, @CurrentUser() user: AuthUser) {
+    return this.events.cancelAttendance(id, user.userId);
+  }
+
+  @Delete(':id')
+  remove(@Param('id', ParseObjectIdPipe) id: string, @CurrentUser() user: AuthUser) {
+    return this.events.remove(id, user.userId);
   }
 }

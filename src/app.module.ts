@@ -11,7 +11,11 @@ import { enabledModules } from './modules';
 
 @Module({
   imports: [
-    MongooseModule.forRoot(process.env.MONGODB_URI ?? 'mongodb://localhost:27017/umoja-community'),
+    MongooseModule.forRootAsync({
+      useFactory: () => ({
+        uri: process.env.MONGODB_URI ?? 'mongodb://localhost:27017/umoja-community',
+      }),
+    }),
     EventEmitterModule.forRoot(),
     AuthModule,
     UsersModule,

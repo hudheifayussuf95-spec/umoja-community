@@ -173,10 +173,12 @@ All backend routes are prefixed with `/api`. Routes require a Bearer JWT access 
 ### Events Module *(enabled when `ENABLED_MODULES` includes `events`)*
 | Method | Endpoint | Access | Description |
 |--------|----------|--------|-------------|
-| `GET` | `/api/events` | Public | List upcoming events sorted by `startsAt` |
+| `GET` | `/api/events?communityId=` | Public | List upcoming events sorted by `startsAt` (optional community filter) |
 | `GET` | `/api/events/:id` | Public | Get a single event by ObjectId |
-| `POST` | `/api/events` | Community Member | Create an event inside a community you belong to |
-| `POST` | `/api/events/:id/attendees` | Authenticated | RSVP to an event (idempotent via `$addToSet`) |
+| `POST` | `/api/events` | Community Member | Create a future event inside a community you belong to (optional `maxAttendees`) |
+| `POST` | `/api/events/:id/attendees` | Authenticated | RSVP to an event (idempotent, enforces capacity, emits `event.attended`) |
+| `DELETE` | `/api/events/:id/attendees` | Authenticated | Cancel RSVP and free a capacity seat |
+| `DELETE` | `/api/events/:id` | Event Creator | Delete an event (restricted to `createdBy`) |
 
 ---
 
@@ -185,6 +187,9 @@ All backend routes are prefixed with `/api`. Routes require a Bearer JWT access 
 ```bash
 # Run backend unit & contract tests
 npm test
+
+# Run end-to-end tests (uses in-memory MongoDB — no local mongod needed)
+npm run test:e2e
 
 # Run tests with coverage
 npm run test:cov
@@ -203,4 +208,4 @@ npm run format
 
 ## Documentation
 
-See [docs/design.md](docs/design.md) for the full system design document (user stories, roles, data models, event flow, and module contract) and [apps/web/README.md](apps/web/README.md) for frontend details.
+See [docs/design.md](docs/design.md) for the system design document, [docs/modules/events.md](docs/modules/events.md) for the Week 7 Events module specification & risky-rule test matrix, and [apps/web/README.md](apps/web/README.md) for frontend details.
