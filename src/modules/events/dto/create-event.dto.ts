@@ -1,4 +1,5 @@
-import { IsDateString, IsMongoId, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsDateString, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 
 export class CreateEventDto {
   @IsMongoId() communityId: string;
@@ -6,4 +7,5 @@ export class CreateEventDto {
   @IsDateString() startsAt: string;
   @IsOptional() @IsString() description?: string;
   @IsOptional() @IsString() location?: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) maxAttendees?: number;
 }

@@ -10,11 +10,13 @@ export function EventsPage() {
   const { user } = useAuth();
   const [events, setEvents] = useState<CommunityEvent[]>([]);
   const [communities, setCommunities] = useState<Community[]>([]);
+  const [filterCommunityId, setFilterCommunityId] = useState("");
   const [communityId, setCommunityId] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [startsAt, setStartsAt] = useState("");
   const [location, setLocation] = useState("");
+  const [maxAttendees, setMaxAttendees] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,6 +46,7 @@ export function EventsPage() {
     setBusy(true);
     setError(null);
     try {
+      const parsedMax = maxAttendees.trim() ? Number(maxAttendees) : undefined;
       const created = await apiFetch<CommunityEvent>("/events", {
         method: "POST",
         body: {
@@ -52,6 +55,7 @@ export function EventsPage() {
           description: description.trim(),
           location: location.trim(),
           startsAt: new Date(startsAt).toISOString(),
+          ...(parsedMax !== undefined ? { maxAttendees: parsedMax } : {}),
         },
       });
       setEvents((all) => [...all, created].sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
@@ -59,6 +63,7 @@ export function EventsPage() {
       setDescription("");
       setStartsAt("");
       setLocation("");
+      setMaxAttendees("");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -66,18 +71,42 @@ export function EventsPage() {
     }
   }
 
+  const visibleEvents = filterCommunityId
+    ? events.filter((e) => e.community === filterCommunityId)
+    : events;
+
   return (
     <section>
       <h2>Events</h2>
+      {communities.length > 0 && (
+        <form onSubmit={(e) => e.preventDefault()}>
+          <select
+            aria-label="Filter events by community"
+            value={filterCommunityId}
+            onChange={(e) => setFilterCommunityId(e.target.value)}
+          >
+            <option value="">All communities</option>
+            {communities.map((c) => (
+              <option key={c._id} value={c._id}>{c.name}</option>
+            ))}
+          </select>
+        </form>
+      )}
+
       {loading && <p>Loading events...</p>}
       {error && <p className="error">{error}</p>}
-      {!loading && events.length === 0 && <p>No events yet.</p>}
+      {!loading && visibleEvents.length === 0 && <p>No events yet.</p>}
       <div className="grid">
-        {events.map((event) => (
+        {visibleEvents.map((event) => (
           <article className="card" key={event._id}>
             <h3><Link to={`/events/${event._id}`}>{event.title}</Link></h3>
             <p>{new Date(event.startsAt).toLocaleString()}</p>
             {event.location && <p>{event.location}</p>}
+            <span className="tag">
+              {event.maxAttendees != null
+                ? `${event.attendees.length} / ${event.maxAttendees} attending`
+                : `${event.attendees.length} attending`}
+            </span>
           </article>
         ))}
       </div>
@@ -105,6 +134,15 @@ export function EventsPage() {
             </label>
             <label>Location
               <input value={location} onChange={(e) => setLocation(e.target.value)} />
+            </label>
+            <label>Max attendees (optional)
+              <input
+                type="number"
+                min={1}
+                placeholder="Unlimited"
+                value={maxAttendees}
+                onChange={(e) => setMaxAttendees(e.target.value)}
+              />
             </label>
             <button type="submit" disabled={busy}>{busy ? "Adding..." : "Add event"}</button>
           </form>
