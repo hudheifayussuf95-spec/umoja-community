@@ -208,4 +208,8 @@ npm run format
 
 ## Documentation
 
-See [docs/design.md](docs/design.md) for the system design document, [docs/modules/events.md](docs/modules/events.md) for the Week 7 Events module specification & risky-rule test matrix, and [apps/web/README.md](apps/web/README.md) for frontend details.
+- [docs/design.md](docs/design.md) — System design document (architecture, roles, schemas, API spec)
+- [src/modules/events/README.md](src/modules/events/README.md) & [docs/modules/events.md](docs/modules/events.md) — Events module specification, domain events, and risky-rule test matrix
+- [DEPLOYMENT.md](DEPLOYMENT.md) — Production deployment guide (MongoDB Atlas, Render, Vercel) and Demo Day outline
+- [CONTRIBUTIONS.md](CONTRIBUTIONS.md) — Contributor breakdown and Pull Request links
+- [apps/web/README.md](apps/web/README.md) — React + Vite client architecture
