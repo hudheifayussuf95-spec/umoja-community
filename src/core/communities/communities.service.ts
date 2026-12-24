@@ -19,8 +19,11 @@ export class CommunitiesService {
     private usersService: UsersService,
   ) {}
 
+  // Match any part of the name, ignoring case, so results appear while typing
   findAll(search?: string) {
-    return this.communityModel.find(search ? { $text: { $search: search } } : {}).exec();
+    const term = typeof search === 'string' ? search.trim() : '';
+    const safe = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.communityModel.find(safe ? { name: { $regex: safe, $options: 'i' } } : {}).exec();
   }
 
   async findOne(id: string) {

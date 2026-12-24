@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { Community } from "../components/CommunityCard";
 import { NotFoundPage } from "./NotFoundPage";
+import { JoinButton } from "../components/JoinButton";
 
 export function CommunityPage() {
   const { id } = useParams();
@@ -51,6 +52,7 @@ export function CommunityPage() {
       <h2>{community.name}</h2>
       <span className="tag">{community.type}</span>
       <p>{community.description || "No description yet."}</p>
+      <JoinButton key={community._id} communityId={community._id} />
     </section>
   );
 }

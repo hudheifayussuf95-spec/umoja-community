@@ -10,3 +10,8 @@ form input { flex: 1; padding: 8px; }
 .card { background: #fff; border: 1px solid #e3e6ea; border-radius: 8px; padding: 16px; }
 .tag { background: #ccfbf1; color: #115e59; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; }
 .error { color: #b91c1c; }
+.account { display: flex; align-items: center; }
+.account button { margin-left: 16px; }
+.stack { flex-direction: column; max-width: 360px; }
+.stack label { display: flex; flex-direction: column; gap: 4px; }
+.stack textarea { padding: 8px; font: inherit; }
