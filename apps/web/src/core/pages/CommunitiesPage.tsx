@@ -1,19 +1,25 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../api";
-import { useDebounce } from "../hooks/useDebounce";
 import { CommunityCard, type Community } from "../components/CommunityCard";
+import { useDebounce } from "../hooks/useDebounce";
+
+interface FetchState {
+  loadedQuery: string | null;
+  communities: Community[];
+  error: string | null;
+}
 
 export function CommunitiesPage() {
-  const [communities, setCommunities] = useState<Community[]>([]);
   const [input, setInput] = useState("");
   const query = useDebounce(input.trim(), 300);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<FetchState>({
+    loadedQuery: null,
+    communities: [],
+    error: null,
+  });
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError(null);
     const url = query
       ? `/communities?search=${encodeURIComponent(query)}`
       : "/communities";
@@ -21,18 +27,19 @@ export function CommunitiesPage() {
     apiFetch<Community[]>(url, { signal: controller.signal })
       .then((data) => {
         if (controller.signal.aborted) return;
-        setCommunities(data);
-        setLoading(false);
+        setState({ loadedQuery: query, communities: data, error: null });
       })
       .catch((e: Error) => {
         if (controller.signal.aborted) return;
-        setError(e.message);
-        setLoading(false);
+        setState({ loadedQuery: query, communities: [], error: e.message });
       });
 
     // A newer search cancels the older request
     return () => controller.abort();
   }, [query]);
+
+  const loading = state.loadedQuery !== query;
+  const error = loading ? null : state.error;
 
   return (
     <section>
@@ -48,12 +55,12 @@ export function CommunitiesPage() {
 
       {loading && <p>Loading communities...</p>}
       {error && <p className="error">{error}</p>}
-      {!loading && !error && communities.length === 0 && (
+      {!loading && !error && state.communities.length === 0 && (
         <p>No communities found. Try another search.</p>
       )}
 
       <div className="grid">
-        {communities.map((c) => (
+        {state.communities.map((c) => (
           <CommunityCard key={c._id} community={c} />
         ))}
       </div>

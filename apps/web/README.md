@@ -1,32 +1,34 @@
-# React + TypeScript + Vite
+# Umoja Community — Web Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + TypeScript + Vite single-page application for **Umoja Community**.
 
-Currently, two official plugins are available:
+## Architecture
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **`src/core/`** — Always-on platform shell:
+  - `api.ts` — Centralized `apiFetch` helper with `/api` prefixing and `ApiError` normalization.
+  - `auth/` — In-memory access token management, deduplicated `refreshSession()` for rotating `httpOnly` refresh cookies, `AuthProvider`, `useAuth`, and `RequireAuth`.
+  - `layout/AppShell.tsx` — Top navigation bar, dynamic module links, notification bell, and account controls.
+  - `pages/` — `CommunitiesPage` (debounced search + AbortController), `CommunityPage`, `LoginPage`, `RegisterPage`, `ProfilePage`, `NotFoundPage`.
+  - `components/` — `CommunityCard`, `JoinButton`, `NotificationBell`.
+  - `modules.tsx` — Client feature-module registry controlled by `VITE_ENABLED_MODULES`.
+- **`src/modules/`** — Pluggable feature modules:
+  - `events/` — `EventsPage`, `EventPage`, and `eventsModule` definition.
 
-## React Compiler
+## Environment Variables
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Copy `.env.example` to `.env`:
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cp .env.example .env
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- `VITE_ENABLED_MODULES`: Comma-separated list of enabled feature module IDs (e.g. `events`).
+
+## Scripts
+
+```bash
+npm run dev      # Start Vite dev server on http://localhost:5173 (proxies /api -> localhost:3000)
+npm run lint     # Run Oxlint
+npm run build    # Type-check with tsc -b and build production bundle
+npm run preview  # Preview production build locally
+```

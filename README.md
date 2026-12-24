@@ -1,114 +1,206 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Umoja Community
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+**Umoja Community** is a modular full-stack community platform built with **NestJS**, **MongoDB (Mongoose)**, and **React + TypeScript + Vite**. It enables residents, schools, cooperatives, and local groups to create and discover communities, manage memberships and roles, receive event-driven notifications, and enable pluggable feature modules (such as **Events**) via feature flags.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## Key Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **Authentication & Session Security**
+  - Email/password registration and sign-in with `bcryptjs` password hashing.
+  - Short-lived JWT access tokens (`15m`, stored in memory on the client) + rotating `httpOnly` refresh cookies (`7d`, SHA-256 hashed in MongoDB).
+  - Automatic session revocation if an already-rotated refresh token is reused.
+  - Global `JwtAuthGuard` by default with explicit `@Public()` opt-in.
+- **Communities & Role-Based Access Control (RBAC)**
+  - Create, browse, search (debounced, case-insensitive, regex-escaped), and join communities (`estate`, `school`, `cooperative`, `other`).
+  - Automatic URL-safe slug generation and duplicate conflict handling (`409 Conflict`).
+  - Community-scoped `CommunityRolesGuard` (`@CommunityRoles('admin')`) protecting updates.
+- **User Profiles**
+  - View and edit your profile (`displayName`, `bio`, `location`, `skills`) via `GET /api/users/me` and `PATCH /api/users/me`.
+- **Event-Driven Notifications**
+  - Joining a community emits a `membership.joined` domain event via `@nestjs/event-emitter`.
+  - `MembershipJoinedListener` asynchronously notifies the new member and community admins.
+  - Client `NotificationBell` polls `/api/notifications` and marks items read with user-scoped ownership checks.
+- **Pluggable Feature Modules (Feature Flags)**
+  - Feature modules declare a `ModuleManifest` (`id`, `name`, `version`) and load only when listed in `ENABLED_MODULES` (backend) and `VITE_ENABLED_MODULES` (frontend).
+  - Includes the **Events** module (`src/modules/events` & `apps/web/src/modules/events`) with contract tests (`test/events.contract.spec.ts`).
 
-## Project setup
+---
 
-```bash
-$ npm install
+## Architecture Overview
+
+```mermaid
+flowchart LR
+  Web["React + Vite Client (apps/web)"] -- "/api proxy (Bearer JWT + httpOnly Cookie)" --> API["NestJS API (src/)"]
+  API --> Core["Core Modules: auth, users, communities, notifications"]
+  API --> Flags["Feature Modules (ENABLED_MODULES): events"]
+  Core -- "EventEmitter2 (membership.joined)" --> Notif["MembershipJoinedListener"]
+  Core --> DB[(MongoDB)]
+  Flags --> DB
 ```
 
-## Compile and run the project
+---
 
-```bash
-# development
-$ npm run start
+## Project Structure
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```text
+umoja-community/
+├── .github/workflows/ci.yml   # Automated lint, build, and test pipeline
+├── .env.example               # Backend environment variable template
+├── docs/
+│   └── design.md              # Architecture, roles, schemas, and API spec
+├── src/
+│   ├── main.ts                # App bootstrap (/api prefix, ValidationPipe, cookie-parser)
+│   ├── app.module.ts          # Root NestJS module + dynamic enabledModules()
+│   ├── app.controller.ts      # Public health endpoints (/api, /api/health)
+│   ├── core/
+│   │   ├── auth/              # JWT auth, refresh rotation, guards, decorators, DTOs
+│   │   ├── common/            # ParseObjectIdPipe, Mongo duplicate-key utility
+│   │   ├── communities/       # Communities & memberships CRUD, RBAC guard, domain event
+│   │   ├── notifications/     # Notification schema, API, and membership-joined listener
+│   │   └── users/             # User & embedded Profile schema, profile update API
+│   └── modules/
+│       ├── module-manifest.ts # Feature module contract & ENABLED_MODULES helper
+│       ├── index.ts           # Feature module registry
+│       └── events/            # Pluggable Events feature module
+├── test/
+│   ├── events.contract.spec.ts # Module manifest, routing, flag, and auth contract tests
+│   └── app.e2e-spec.ts        # End-to-end health check test
+└── apps/
+    └── web/                   # React 19 + TypeScript + Vite frontend
+        ├── .env.example       # Frontend feature-flag template
+        └── src/
+            ├── core/          # API client, AuthProvider, AppShell, core pages & components
+            └── modules/
+                └── events/    # Pluggable Events UI module
 ```
 
-## Run tests
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+|-------|-------------|
+| **Backend** | NestJS 12, TypeScript, Mongoose 9, Passport JWT, `@nestjs/event-emitter`, `class-validator`, `bcryptjs` |
+| **Frontend** | React 19, React Router 8, TypeScript, Vite 8 |
+| **Database** | MongoDB |
+| **Quality & CI** | Jest 30, Supertest, Oxlint (type-aware), Prettier, GitHub Actions |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** 22+ (tested on Node 24)
+- **MongoDB** running locally on `mongodb://localhost:27017` (or a remote Atlas URI)
+
+### 1. Install Dependencies
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
+npm run web:install
 ```
 
-## Deployment
+### 2. Configure Environment Variables
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Copy the example environment files for both backend and frontend:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+cp .env.example .env
+cp apps/web/.env.example apps/web/.env
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+> **Note:** The **Events** module is gated behind feature flags. Make sure `ENABLED_MODULES=events` (backend) and `VITE_ENABLED_MODULES=events` (frontend) are set when running the app.
 
-## Observability
+### 3. Run in Development
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+Start the NestJS API (default port `3000`):
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+```bash
+ENABLED_MODULES=events npm run start:dev
+```
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+In a second terminal, start the React client (default port `5173`, proxies `/api` to `http://localhost:3000`):
 
-## Resources
+```bash
+npm run web:dev
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+---
 
-## Support
+## API Reference
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+All backend routes are prefixed with `/api`. Routes require a Bearer JWT access token unless marked **Public**.
 
-## Stay in touch
+### Health
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/api/health` | Public | Service health check |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Authentication
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `POST` | `/api/auth/register` | Public | Register a new user; sets `refresh_token` cookie |
+| `POST` | `/api/auth/login` | Public | Sign in; returns `{ user, accessToken }` + cookie |
+| `POST` | `/api/auth/refresh` | Public | Rotate refresh cookie and issue a new access token |
+| `POST` | `/api/auth/logout` | Public | Revoke refresh token and clear cookie |
 
-## License
+### Users & Profiles
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/api/users/me` | Authenticated | Get the signed-in user's profile |
+| `PATCH` | `/api/users/me` | Authenticated | Update `displayName`, `bio`, `location`, `skills` |
+| `GET` | `/api/users/:id` | Authenticated | Get a user by ObjectId |
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Communities
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/api/communities?search=` | Public | List communities (optional case-insensitive name search) |
+| `GET` | `/api/communities/:id` | Public | Get a single community by ObjectId |
+| `POST` | `/api/communities` | Authenticated | Create a community (creator becomes community `admin`) |
+| `PATCH` | `/api/communities/:id` | Community Admin | Update community name, description, or type |
+| `POST` | `/api/communities/:id/members` | Authenticated | Join a community (emits `membership.joined` event) |
+
+### Notifications
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/api/notifications` | Authenticated | List latest 20 notifications for current user |
+| `PATCH` | `/api/notifications/:id/read` | Authenticated | Mark one of your notifications as read |
+
+### Events Module *(enabled when `ENABLED_MODULES` includes `events`)*
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/api/events` | Public | List upcoming events sorted by `startsAt` |
+| `GET` | `/api/events/:id` | Public | Get a single event by ObjectId |
+| `POST` | `/api/events` | Community Member | Create an event inside a community you belong to |
+| `POST` | `/api/events/:id/attendees` | Authenticated | RSVP to an event (idempotent via `$addToSet`) |
+
+---
+
+## Scripts, Linting & Testing
+
+```bash
+# Run backend unit & contract tests
+npm test
+
+# Run tests with coverage
+npm run test:cov
+
+# Lint backend and frontend
+npm run lint:all
+
+# Build backend and frontend
+npm run build:all
+
+# Format backend TypeScript files
+npm run format
+```
+
+---
+
+## Documentation
+
+See [docs/design.md](docs/design.md) for the full system design document (user stories, roles, data models, event flow, and module contract) and [apps/web/README.md](apps/web/README.md) for frontend details.

@@ -12,35 +12,57 @@ export function EventsPage() {
   const [communities, setCommunities] = useState<Community[]>([]);
   const [communityId, setCommunityId] = useState("");
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [startsAt, setStartsAt] = useState("");
   const [location, setLocation] = useState("");
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     Promise.all([apiFetch<CommunityEvent[]>("/events"), apiFetch<Community[]>("/communities")])
       .then(([eventList, communityList]) => {
+        if (cancelled) return;
         setEvents(eventList);
         setCommunities(communityList);
       })
-      .catch((e: Error) => setError(e.message))
-      .finally(() => setLoading(false));
+      .catch((e: Error) => {
+        if (!cancelled) setError(e.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    setBusy(true);
     setError(null);
     try {
       const created = await apiFetch<CommunityEvent>("/events", {
         method: "POST",
-        body: { communityId, title: title.trim(), location, startsAt: new Date(startsAt).toISOString() },
+        body: {
+          communityId,
+          title: title.trim(),
+          description: description.trim(),
+          location: location.trim(),
+          startsAt: new Date(startsAt).toISOString(),
+        },
       });
       setEvents((all) => [...all, created].sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
       setTitle("");
+      setDescription("");
       setStartsAt("");
       setLocation("");
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -55,7 +77,7 @@ export function EventsPage() {
           <article className="card" key={event._id}>
             <h3><Link to={`/events/${event._id}`}>{event.title}</Link></h3>
             <p>{new Date(event.startsAt).toLocaleString()}</p>
-            <p>{event.location}</p>
+            {event.location && <p>{event.location}</p>}
           </article>
         ))}
       </div>
@@ -63,7 +85,7 @@ export function EventsPage() {
       {user ? (
         <>
           <h3>Add an event</h3>
-          <form className="stack" onSubmit={onSubmit}>
+          <form className="stack" onSubmit={(e) => void onSubmit(e)}>
             <label>Community
               <select required value={communityId} onChange={(e) => setCommunityId(e.target.value)}>
                 <option value="">Choose one you belong to</option>
@@ -75,13 +97,16 @@ export function EventsPage() {
             <label>Title
               <input required value={title} onChange={(e) => setTitle(e.target.value)} />
             </label>
+            <label>Description
+              <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+            </label>
             <label>Date and time
               <input type="datetime-local" required value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
             </label>
             <label>Location
               <input value={location} onChange={(e) => setLocation(e.target.value)} />
             </label>
-            <button type="submit">Add event</button>
+            <button type="submit" disabled={busy}>{busy ? "Adding..." : "Add event"}</button>
           </form>
         </>
       ) : (

@@ -1,24 +1,26 @@
-body { margin: 0; font-family: system-ui, sans-serif; background: #f6f7f9; color: #1b1f24; }
-.topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: #0f766e; color: #fff; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f6f7f9; color: #1b1f24; line-height: 1.5; }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; background: #0f766e; color: #fff; }
 .topbar a { color: #d1fae5; text-decoration: none; margin-left: 16px; }
 .topbar a.active { color: #fff; font-weight: 700; }
 .topbar .brand { margin-left: 0; font-size: 1.2rem; font-weight: 700; color: #fff; }
 main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
 form { display: flex; gap: 8px; margin-bottom: 16px; }
-form input { flex: 1; padding: 8px; }
+form input, form select, form textarea { flex: 1; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }
+button { padding: 8px 14px; border: none; border-radius: 6px; background: #0f766e; color: #fff; font: inherit; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+.topbar button { background: rgba(255, 255, 255, 0.16); color: #fff; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .card { background: #fff; border: 1px solid #e3e6ea; border-radius: 8px; padding: 16px; }
-.tag { background: #ccfbf1; color: #115e59; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; }
+.tag { display: inline-block; background: #ccfbf1; color: #115e59; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; text-transform: capitalize; }
 .error { color: #b91c1c; }
 .account { display: flex; align-items: center; }
 .account button { margin-left: 16px; }
-.stack { flex-direction: column; max-width: 360px; }
+.stack { flex-direction: column; max-width: 380px; }
 .stack label { display: flex; flex-direction: column; gap: 4px; }
-.stack textarea { padding: 8px; font: inherit; }
 .bell { position: relative; margin-left: 16px; }
 .bell > button { margin: 0; }
-.bell ul { position: absolute; right: 0; z-index: 1; width: 260px; margin: 8px 0 0; padding: 8px; list-style: none; background: #fff; border: 1px solid #e3e6ea; border-radius: 8px; }
+.bell ul { position: absolute; right: 0; z-index: 10; width: 260px; margin: 8px 0 0; padding: 8px; list-style: none; background: #fff; border: 1px solid #e3e6ea; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
 .bell li a { display: block; margin: 0; padding: 6px; color: #1b1f24; }
 .bell li a.unread { font-weight: 700; }
 .bell li { color: #1b1f24; }
-form select { padding: 8px; }

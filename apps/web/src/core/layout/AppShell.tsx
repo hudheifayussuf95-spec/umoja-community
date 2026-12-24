@@ -1,7 +1,7 @@
 import { NavLink, Outlet } from "react-router";
-import { enabledModules } from "../modules";
 import { useAuth } from "../auth/useAuth";
 import { NotificationBell } from "../components/NotificationBell";
+import { enabledModules } from "../modules";
 
 export function AppShell() {
   const { user, loading, logout } = useAuth();
@@ -9,8 +9,8 @@ export function AppShell() {
   return (
     <div className="shell">
       <header className="topbar">
-        <NavLink to="/" className="brand">Community Platform</NavLink>
-        <nav>
+        <NavLink to="/" className="brand">Umoja Community</NavLink>
+        <nav aria-label="Main navigation">
           <NavLink to="/communities">Communities</NavLink>
           {enabledModules.map((m) => (
             <NavLink key={m.id} to={m.path}>{m.label}</NavLink>

@@ -14,9 +14,9 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
-    });
+  it('returns service health status from root and health endpoints', () => {
+    const expected = { status: 'ok', service: 'umoja-community' };
+    expect(appController.getRoot()).toEqual(expected);
+    expect(appController.getHealth()).toEqual(expected);
   });
 });

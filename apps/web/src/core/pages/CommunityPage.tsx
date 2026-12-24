@@ -1,34 +1,44 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import type { Community } from "../components/CommunityCard";
 import { apiFetch, ApiError } from "../api";
-import { NotFoundPage } from "./NotFoundPage";
+import type { Community } from "../components/CommunityCard";
 import { JoinButton } from "../components/JoinButton";
+import { NotFoundPage } from "./NotFoundPage";
+
+interface FetchState {
+  loadedId: string | undefined;
+  community: Community | null;
+  notFound: boolean;
+  error: string | null;
+}
 
 export function CommunityPage() {
   const { id } = useParams();
-  const [community, setCommunity] = useState<Community | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<FetchState>({
+    loadedId: undefined,
+    community: null,
+    notFound: false,
+    error: null,
+  });
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setNotFound(false);
-    setError(null);
 
     apiFetch<Community>(`/communities/${id}`)
       .then((data) => {
-        if (!cancelled) setCommunity(data);
+        if (!cancelled) {
+          setState({ loadedId: id, community: data, notFound: false, error: null });
+        }
       })
       .catch((e: Error) => {
         if (cancelled) return;
-        if (e instanceof ApiError && (e.status === 404 || e.status === 400)) setNotFound(true);
-        else setError(e.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        const isNotFound = e instanceof ApiError && (e.status === 404 || e.status === 400);
+        setState({
+          loadedId: id,
+          community: null,
+          notFound: isNotFound,
+          error: isNotFound ? null : e.message,
+        });
       });
 
     return () => {
@@ -36,18 +46,18 @@ export function CommunityPage() {
     };
   }, [id]);
 
-  if (loading) return <p>Loading community...</p>;
-  if (notFound) return <NotFoundPage />;
-  if (error) return <p className="error">{error}</p>;
-  if (!community) return null;
+  if (state.loadedId !== id) return <p>Loading community...</p>;
+  if (state.notFound) return <NotFoundPage />;
+  if (state.error) return <p className="error">{state.error}</p>;
+  if (!state.community) return null;
 
   return (
     <section>
       <Link to="/communities">&larr; All communities</Link>
-      <h2>{community.name}</h2>
-      <span className="tag">{community.type}</span>
-      <p>{community.description || "No description yet."}</p>
-      <JoinButton key={community._id} communityId={community._id} />
+      <h2>{state.community.name}</h2>
+      <span className="tag">{state.community.type}</span>
+      <p>{state.community.description || "No description yet."}</p>
+      <JoinButton key={state.community._id} communityId={state.community._id} />
     </section>
   );
 }
