@@ -11,6 +11,17 @@
 
 The API runs on Render's free plan, so the first request after a quiet period can take about a minute.
 
+## Deployment, CI & Documentation Deliverables
+
+| Deliverable | Location / Status |
+|-------------|-------------------|
+| **Live Web App (Vercel)** | https://umoja-community.vercel.app (rewrites `/api/*` via [apps/web/vercel.json](apps/web/vercel.json)) |
+| **Live API & Health Check (Render)** | https://umoja-community-api.onrender.com/api/health ([render.yaml](render.yaml)) |
+| **CI Pipeline & Branch Protection** | [.github/workflows/ci.yml](.github/workflows/ci.yml) — runs lint, build, 39 unit/contract tests, and 7 MongoDB 8 e2e tests; active ruleset protects `main` |
+| **Deployment Guide & Fixes** | [DEPLOYMENT.md](DEPLOYMENT.md) |
+| **Contributions & PR History** | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) ([PR #1](https://github.com/hudheifayussuf95-spec/umoja-community/pull/1), [PR #2](https://github.com/hudheifayussuf95-spec/umoja-community/pull/2), [PR #3](https://github.com/hudheifayussuf95-spec/umoja-community/pull/3)) |
+| **Events Module Docs** | [src/modules/events/README.md](src/modules/events/README.md) & [docs/modules/events.md](docs/modules/events.md) |
+
 ## Modules and SDGs
 
 | Module | Status | SDG |

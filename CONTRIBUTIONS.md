@@ -20,6 +20,7 @@ Built and maintained the full-stack **Umoja Community** platform across Weeks 1â
   - Configured GitHub Actions CI (`.github/workflows/ci.yml`) with a live `mongo:8` service container for backend lint, build, unit, and e2e tests plus frontend lint and build.
   - Added production reverse-proxy & `WEB_URL` CORS support, `apps/web/vercel.json` rewrite rules, `render.yaml`, `src/modules/events/README.md`, `DEPLOYMENT.md`, and `CONTRIBUTIONS.md`.
   - Pull Request: [PR #2: Week 8 deployment and documentation](https://github.com/hudheifayussuf95-spec/umoja-community/pull/2)
+  - Pull Request: [PR #3: Root Week 8 docs, Render build fix, and live screenshots](https://github.com/hudheifayussuf95-spec/umoja-community/pull/3)
 
 ### Development & AI Assistance Disclosure
 
