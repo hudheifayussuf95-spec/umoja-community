@@ -22,7 +22,7 @@ On [render.com](https://render.com): **New -> Web Service** -> connect `hudheifa
 | Render Setting | Value |
 |----------------|-------|
 | **Root Directory** | *(leave blank)* |
-| **Build Command** | `npm ci && npm run build` |
+| **Build Command** | `npm ci --include=dev && npm run build` |
 | **Start Command** | `node dist/main.js` |
 | **Health Check Path** | `/api/health` |
 
@@ -39,7 +39,7 @@ Set these **Environment Variables** in Render:
 
 Deploy and verify:
 ```text
-GET https://<your-api>.onrender.com/api/health
+GET https://umoja-community-api.onrender.com/api/health
 -> {"status":"ok","service":"umoja-community"}
 ```
 
@@ -90,3 +90,13 @@ In GitHub: **Settings -> Branches -> Add branch protection rule** for `master`:
 2. **4 min — Live Demo + Risky Rule:** Walk through registration -> joining a community -> creating a capped event (`maxAttendees: 1`) -> filling the last seat -> showing the atomic `409 Conflict` / "Event full" guard -> canceling RSVP to release the seat -> verifying creator-only delete (`403` for others).
 3. **1 min — Ecosystem Connection:** Show how `EventsService.attend()` emits `event.attended` to the core `NotificationsModule` without tight coupling, lighting up the shared `NotificationBell` and linking directly to `/events/:id`.
 4. **1 min — Hard Problem Solved:** Share how writing real MongoDB e2e tests in CI caught a subtle Mongoose 9 bug where `@Prop({ type: Types.ObjectId })` compiled as `Mixed` instead of `ObjectId` — breaking community creator membership checks — and how switching to `SchemaTypes.ObjectId` fixed all four schemas cleanly.
+
+---
+
+## 7. Problems Hit and How They Were Fixed
+
+| Problem | Cause | Fix |
+|---------|-------|-----|
+| First Render build failed with `sh: 1: nest: not found` (exit status 127) | `NODE_ENV=production` made `npm ci` skip development dependencies, which include the Nest CLI | Build command changed to `npm ci --include=dev && npm run build` |
+| Vercel could not reach the API | `apps/web/vercel.json` still had the `<your-api>` placeholder | Replaced it with `umoja-community-api` |
+| Vercel Root Directory was first set to `apps` | The web app is one folder deeper | Set it to `apps/web` |

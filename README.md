@@ -4,6 +4,29 @@
 
 ---
 
+## Live Addresses
+
+- **Website:** https://umoja-community.vercel.app
+- **API health check:** https://umoja-community-api.onrender.com/api/health
+
+The API runs on Render's free plan, so the first request after a quiet period can take about a minute.
+
+## Modules and SDGs
+
+| Module | Status | SDG |
+|--------|--------|-----|
+| Events | Built and released | SDG 11: Sustainable Cities and Communities |
+
+The Learning, Work, Marketplace and Security modules in the course plan are not part of this repository.
+
+## Screenshots
+
+![Communities page](docs/screenshots/communities.png)
+
+![Event page](docs/screenshots/event.png)
+
+---
+
 ## Key Features
 
 - **Authentication & Session Security**
