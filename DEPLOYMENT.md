@@ -17,7 +17,7 @@ This guide matches the exact directory layout of **this repository** (NestJS API
 
 ## 2. Deploy Backend API on Render
 
-On [render.com](https://render.com): **New -> Web Service** -> connect `hudheifayussuf95-spec/umoja-community` (`master` branch) and configure:
+On [render.com](https://render.com): **New -> Web Service** -> connect `hudheifayussuf95-spec/umoja-community` (`main` branch) and configure:
 
 | Render Setting | Value |
 |----------------|-------|
@@ -78,7 +78,7 @@ GET https://umoja-community-api.onrender.com/api/health
 
 ## 5. GitHub Branch Protection
 
-In GitHub: **Settings -> Branches -> Add branch protection rule** for `master`:
+In GitHub: **Settings -> Branches -> Add branch protection rule** for `main`:
 - Enable **Require status checks to pass before merging** and select `Backend (NestJS)` and `Frontend (React + Vite)`.
 - Enable **Require a pull request before merging** (note: on a solo repo, leave "Require approvals" at 0 or keep administrator bypass enabled so you can merge your own PRs).
 
